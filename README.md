@@ -22,6 +22,10 @@ Students can add a photo, status, branch, class, year, and chosen interests on *
 
 ## Event recommendations
 
+Students can add any number of personal track dates to each opportunity, mark them important, or cross them off as done. Dates are private to the student and grouped by competition color in Calendar. Registration deadlines and event starts are seeded when an event is tracked. Custom dates are saved at 09:00 IST. Google Calendar links create separate entries; they are not a live sync.
+
+Admins can import a text-based email PDF in **Add an opportunity** (3 MB, up to 20 pages). The server extracts text and embedded links, then conservatively fills recognized fields. The original PDF is not stored or published. Admins review the fields and fill missing information before adding to the review queue. Scanned, encrypted, or unreadable PDFs require a readable printout or manual entry. Numeric dates such as 03/04/2027 remain blank because their meaning is ambiguous.
+
 The admin dashboard imports current listings from [Brabble's public RSS feeds](https://brabble.ai/developers) for Unstop, hackathons, Chennai events, and case competitions. Unstop does not offer a documented public developer API; this integration uses Brabble's platform-specific Unstop feed. Imported items stay in the review queue until an admin publishes them. The import preserves source links and attribution. Admins can also add any opportunity URL manually and assign its type.
 
 The import endpoint accepts a signed-in admin's access token on POST. Vercel's daily cron calls GET `/api/import-events` at 02:15 UTC with `Authorization: Bearer $CRON_SECRET`. Set `CRON_SECRET` to a long random value in the Production environment. The importer keeps dismissed and already published listings out of the pending queue.

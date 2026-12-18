@@ -1,3 +1,4 @@
 import type {Event} from './types'
 export const calendarDay=(value:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value))
+export function competitionColor(id:string){let hash=0;for(const c of id)hash=(Math.imul(hash,31)+c.charCodeAt(0))|0;return `hsl(${(hash>>>0)%360} 65% 42%)`}
 export function googleCalendarLink(event:Event,time:string,label:string){const start=new Date(time),end=new Date(start.getTime()+30*60*1000),stamp=(d:Date)=>d.toISOString().replace(/[-:]|\.\d{3}/g,'');return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:`${label}: ${event.title}`,dates:`${stamp(start)}/${stamp(end)}`,details:`${event.organizer}\n${event.source_url}`,location:event.location||event.mode||'',ctz:'Asia/Kolkata'}).toString()}

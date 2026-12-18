@@ -2,6 +2,9 @@
 
 ## Verified
 
+- Personal milestone audit: default registration/start dates, multiple custom submission tasks, saved completion/importance, and isolation from other student accounts. Fixtures rolled back.
+- Email PDF import test: actual PDF text extraction, linked URL, title, prize parsing, registration versus submission date separation, and rejection of invalid/ambiguous dates. Admin-only route checks remain server enforced.
+
 - Production TypeScript/build checks (see deployment result).
 - Rolled-back database fixtures: project creation with multiple skills, tracking a hackathon, sending and accepting a friend request.
 - Students cannot edit another student's project or see another student's tracked registrations/private profile.
