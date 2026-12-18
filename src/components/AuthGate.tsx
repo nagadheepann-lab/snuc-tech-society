@@ -2,6 +2,9 @@
 import { useState } from 'react'
 import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import {authError} from '@/lib/auth-errors'
+import ThemeToggle from '@/components/ThemeToggle'
+import {CommunityButton} from '@/components/CommunityLinks'
 import type { Profile } from '@/lib/types'
 
 type Mode = 'student' | 'admin'
@@ -34,9 +37,10 @@ export default function AuthGate({profile,onAuthenticated,onSignOut}:Props){
     if(!/^[^@\s]+@[^@\s]+$/.test(address)){setMessage('Enter a valid email address.');return}
     if(mode==='student'&&!address.endsWith('@'+domain)){setMessage(`Use your @${domain} email address.`);return}
     setBusy(true);setMessage('')
+    if(mode==='admin'){try{const response=await fetch('/api/admin-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:address,setup:adminFlow==='first-time'})});const result=await response.json();if(!response.ok){setMessage(result.error||'Could not send your admin code.');return}setSent(true)}catch{setMessage('We could not connect. Check your connection and try again.')}finally{setBusy(false)}return}
     const {error}=await db.auth.signInWithOtp({email:address,options:{shouldCreateUser:mode==='student'?studentNew:adminFlow==='first-time'}})
     setBusy(false)
-    if(error){setMessage(error.message);return}
+    if(error){setMessage(authError(error,mode));return}
     setSent(true)
   }
   async function verifyCode(){
@@ -44,7 +48,7 @@ export default function AuthGate({profile,onAuthenticated,onSignOut}:Props){
     if(!/^\d{6,8}$/.test(code.trim())){setMessage('Enter the code from your email.');return}
     setBusy(true);setMessage('')
     const {data,error}=await db.auth.verifyOtp({email:address,token:code.trim(),type:'email'})
-    if(error||!data.user){setBusy(false);setMessage(error?.message||'Could not verify this code.');return}
+    if(error||!data.user){setBusy(false);setMessage(authError(error,'otp'));return}
     const {data:person,error:profileError}=await db.from('profiles').select('*').eq('id',data.user.id).single()
     if(profileError||!person||person.role!==mode){await db.auth.signOut();setBusy(false);setMessage('This account does not have access to this sign-in area.');return}
     const p=person as Profile
@@ -71,7 +75,7 @@ export default function AuthGate({profile,onAuthenticated,onSignOut}:Props){
     if(password!==confirm){setMessage('The passwords do not match.');return}
     setBusy(true);setMessage('')
     const {error}=await db.auth.updateUser({password})
-    if(error){setBusy(false);setMessage(error.message);return}
+    if(error){setBusy(false);setMessage(authError(error,'password'));return}
     const {data:person,error:profileError}=await db.from('profiles').select('*').eq('id',admin.id).single()
     setBusy(false)
     if(profileError||!person?.admin_password_set_at){setMessage('Password saved. Refresh the page to continue.');return}
@@ -80,13 +84,13 @@ export default function AuthGate({profile,onAuthenticated,onSignOut}:Props){
 
   const title=settingPassword?'Set your admin password':mode==='student'?(sent?'Check your Outlook inbox':studentNew?'Join the society':'Welcome back'):(sent?'Check your email':adminFlow==='first-time'?'Set up admin access':adminFlow==='recovery'?'Reset your password':'Admin sign in')
   const intro=settingPassword?'Your email has been verified. Choose a password for future admin sign-ins.':mode==='student'?'Use your SNU Chennai email to access opportunities, projects, and achievements.':adminFlow==='sign-in'?'Use your invited admin email and password.':'We will send a one-time code to your invited admin email.'
-  return <main className="auth-shell">
+  return <main className="auth-shell"><div className="auth-utility"><CommunityButton/><ThemeToggle/></div>
     <section className="auth-story">
       <div className="auth-brand"><img src="/snu-chennai-logo.jpg" alt="Shiv Nadar University Chennai"/><span>TECH SOCIETY</span></div>
       <div className="auth-story-main"><span className="auth-eyebrow">THE STUDENT OPPORTUNITY SPACE</span><h1>Find your<br/>next <em>big thing.</em></h1><p>Hackathons, conferences, fellowships, and the people building what comes next.</p><div className="auth-story-rule"/><div className="auth-story-facts"><span><strong>01</strong> Discover opportunities</span><span><strong>02</strong> Track your journey</span><span><strong>03</strong> Share your work</span></div></div>
       <div className="auth-story-footer">Made for the SNU Chennai community</div>
     </section>
-    <section className="auth-panel"><div className="auth-panel-inner"><div className="auth-panel-label">SNUC TECH SOCIETY <span>MEMBER ACCESS</span></div>
+    <section className="auth-panel"><div className="auth-panel-inner"><div className="auth-ticket"><span>YOUR CAMPUS. YOUR NEXT CHAPTER.</span><b>ACCESS PASS <ArrowRight size={17}/></b></div><div className="auth-panel-label">SNUC TECH SOCIETY <span>MEMBER ACCESS</span></div>
       {!settingPassword&&<div className="auth-tabs" role="tablist" aria-label="Sign-in area"><button type="button" role="tab" aria-selected={mode==='student'} className={mode==='student'?'selected':''} onClick={()=>switchMode('student')}>Student</button><button type="button" role="tab" aria-selected={mode==='admin'} className={mode==='admin'?'selected':''} onClick={()=>switchMode('admin')}>Admin</button></div>}
       <span className="auth-form-kicker">{settingPassword?'ADMIN SETUP':mode==='student'?'STUDENT ACCESS':'ADMIN ACCESS'}</span><h2>{title}</h2><p className="auth-intro">{intro}</p>
       {!settingPassword&&mode==='student'&&!sent&&<div className="auth-subtabs"><button type="button" className={studentNew?'selected':''} onClick={()=>{setStudentNew(true);setMessage('')}}>Create account</button><button type="button" className={!studentNew?'selected':''} onClick={()=>{setStudentNew(false);setMessage('')}}>Sign in</button></div>}
