@@ -1,5 +1,7 @@
 import { XMLParser } from 'fast-xml-parser'
 import type { OpportunityKind } from './types'
+import {fetchDevfolio,fetchMLH} from './direct-sources'
+import {canonicalSourceUrl,sameOpportunity} from './opportunity-identity'
 
 export const FEEDS = [
   {name:'Unstop',url:'https://brabble.ai/rss/platforms/unstop.xml'},
@@ -13,6 +15,7 @@ export type ImportedCandidate = {
   summary:string|null; kind:OpportunityKind; deadline:string|null
   mode:'Online'|'In person'|'Hybrid'|null; location:string|null
   prize_amount:number|null; status:'pending'
+  starts_at?:string|null; ends_at?:string|null
 }
 
 function clean(value:unknown){return typeof value==='string'?value.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim():''}
@@ -66,18 +69,21 @@ export function parseOpportunityFeed(xml:string,feedName:string,now=new Date()):
 
 export async function fetchOpportunitySuggestions(){
   const earliestUsefulDeadline=Date.now()+12*60*60*1000
-  const outcomes=await Promise.allSettled(FEEDS.map(async feed=>{
+  const current=new Date(),season=current.getUTCFullYear()+(current.getUTCMonth()>=6?1:0)
+  const jobs=[{name:'Devfolio',run:fetchDevfolio},{name:'MLH Hack Days',run:()=>fetchMLH('https://www.mlh.com/programs/hack-days/events')},{name:'MLH Season',run:()=>fetchMLH(`https://www.mlh.com/seasons/${season}/events`)},...FEEDS.map(feed=>({name:`${feed.name} via Brabble`,run:async()=>{
     const response=await fetch(feed.url,{headers:{accept:'application/rss+xml, application/xml'},signal:AbortSignal.timeout(12000),next:{revalidate:0}})
     if(!response.ok)throw new Error(`HTTP ${response.status}`)
     const xml=await response.text()
     if(xml.length>2_000_000)throw new Error('Feed is too large')
-    return {name:feed.name,rows:parseOpportunityFeed(xml,feed.name).filter(row=>Date.parse(row.deadline||'')>=earliestUsefulDeadline).slice(0,30)}
-  }))
+    return parseOpportunityFeed(xml,feed.name).filter(row=>Date.parse(row.deadline||'')>=earliestUsefulDeadline).slice(0,30)
+  }}))]
+  const outcomes=await Promise.allSettled(jobs.map(async job=>({name:job.name,rows:await job.run()})))
   const sources:{name:string,count:number,error?:string}[]=[]
   const all:ImportedCandidate[]=[]
   outcomes.forEach((outcome,index)=>{
     if(outcome.status==='fulfilled'){sources.push({name:outcome.value.name,count:outcome.value.rows.length});all.push(...outcome.value.rows)}
-    else sources.push({name:FEEDS[index].name,count:0,error:outcome.reason instanceof Error?outcome.reason.message:'Feed unavailable'})
+    else sources.push({name:jobs[index].name,count:0,error:outcome.reason instanceof Error?outcome.reason.message:'Feed unavailable'})
   })
-  return {rows:[...new Map(all.map(row=>[row.source_url,row])).values()],sources}
+  const rows:ImportedCandidate[]=[];for(const row of all){row.source_url=canonicalSourceUrl(row.source_url);if(!rows.some(existing=>sameOpportunity(row,existing)))rows.push(row)}
+  return {rows,sources,duplicates:all.length-rows.length}
 }

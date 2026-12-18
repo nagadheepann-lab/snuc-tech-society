@@ -2,6 +2,9 @@
 
 ## Verified
 
+- Direct Devfolio and MLH parsers tested against live public listing pages. A simulated outage of all Brabble feeds still returns independent listings.
+- Rolled-back import tests: duplicate entries within a batch, repeated refreshes, dismissed decisions, existing published events and separate annual editions. Database imports use a transaction lock to prevent concurrent refresh races.
+
 - Expanded email extraction regression checks cover full descriptions, prose organizers, split labels, forwarded mail, company abbreviations, named months, AM/PM times, safe-link unwrapping, URL ranking and registration/submission date separation. Real PDF text extraction also passes.
 
 - Personal milestone audit: default registration/start dates, multiple custom submission tasks, saved completion/importance, and isolation from other student accounts. Fixtures rolled back.

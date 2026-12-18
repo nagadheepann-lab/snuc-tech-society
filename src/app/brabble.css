@@ -95,6 +95,7 @@ button:active{transform:translateY(1px)}
 .avatar{display:grid;place-items:center;overflow:hidden;padding:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .profile-signout{margin:-12px 0 22px auto;display:flex;width:max-content}
+.source-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:15px 0}.source-checks>div{background:var(--white);border:1px solid var(--muted);padding:11px;border-left:3px solid #216b50}.source-checks strong{display:block;font-size:10px;margin-bottom:5px}.source-checks span{font-size:10px;color:var(--muted)}.source-checks .source-unavailable{border-left-color:#d43d34}
 .event-description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7!important}
 .extraction-evidence{border-left:3px solid #216b50;background:var(--white);padding:10px 12px;margin:13px 0}.extraction-evidence>strong{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.extraction-evidence p{margin:6px 0 0;color:var(--ink);overflow-wrap:anywhere}.modal .field textarea{min-height:120px;line-height:1.6;resize:vertical;white-space:pre-wrap}
 

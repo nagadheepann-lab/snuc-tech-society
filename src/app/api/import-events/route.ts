@@ -3,15 +3,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { fetchOpportunitySuggestions } from '@/lib/opportunity-feeds'
 
 export const runtime = 'nodejs'
+export const maxDuration = 60
 
 async function importSuggestions(client:SupabaseClient){
   try{
-    const {rows,sources}=await fetchOpportunitySuggestions()
+    const {rows,sources,duplicates}=await fetchOpportunitySuggestions()
     if(sources.every(source=>source.error))return NextResponse.json({error:'All opportunity feeds are unavailable.',sources},{status:502})
     if(!rows.length)return NextResponse.json({found:0,added:0,sources})
-    const {data,error}=await client.from('event_candidates').upsert(rows,{onConflict:'source_url',ignoreDuplicates:true}).select('id')
+    const {data,error}=await client.rpc('import_opportunity_candidates',{items:rows})
     if(error)throw error
-    return NextResponse.json({found:rows.length,added:data?.length||0,sources,refreshedAt:new Date().toISOString()})
+    return NextResponse.json({found:rows.length+duplicates,added:data?.added||0,duplicates:duplicates+(data?.duplicates||0),sources,refreshedAt:new Date().toISOString()})
   }catch(error){return NextResponse.json({error:error instanceof Error?error.message:'Import failed'},{status:502})}
 }
 

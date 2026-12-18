@@ -5,6 +5,7 @@ node_modules
 *.tsbuildinfo
 
 .vercel
+.tmp-sources
 .env*
 !.env.example
 dev-stdout.log
