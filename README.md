@@ -1,0 +1,37 @@
+# SNUC Tech Society
+
+A responsive opportunity discovery and student portfolio application for Shiv Nadar University Chennai. Built with Next.js, TypeScript, Supabase, and PostgreSQL.
+
+## Run locally
+
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local` and fill the values.
+3. Apply the additive migrations in `supabase/migrations` to the existing SNUC Tech Society Supabase project. The live project already has these migrations applied.
+4. Configure Supabase Auth email OTP and custom SMTP. Set both the **Confirm signup** and **Magic link** templates to the HTML in `supabase/email-templates`, with subject `Your SNUC Tech Society sign-in code`. Both templates must use `{{ .Token }}` so first-time and returning users receive a code. Keep email confirmation enabled. The `handle_new_user` trigger accepts any prefix at `@snuchennai.edu.in`, or an invited admin address.
+5. Run `npm run dev`.
+
+Without Supabase variables the app opens in **interface preview** with three explicitly labelled illustrative events. No preview data is written to a database.
+
+## First admin
+
+`nagadheepann@gmail.com` is already in `public.admin_invites` on the live project. Use **Admin → First-time setup** to verify its email code and set a password. Future admin sign-ins use email and password; password recovery uses an email code. A second admin can be added to the invite table later. Do not expose the service role key in browser code.
+
+Students choose **Create account** the first time, then **Sign in** on later visits. Both student paths use an email code sent to `@snuchennai.edu.in`; students do not set passwords. The opportunity dashboard and its database records require an authenticated session. Admin data access remains disabled until password setup is completed.
+
+Students can add a photo, status, branch, class, year, and chosen interests on **My profile**. Friend requests are sent to registered SNU Chennai students by email address and appear in the recipient's in-app notifications. The recipient can accept or decline. There is no outbound friend-request email yet. Students can optionally enter a prize amount on an achievement. The **Student analytics** admin page filters participation and student-reported prizes by year, branch, and class; its figures do not verify organizer registrations or award claims.
+
+## Event recommendations
+
+The admin dashboard imports current listings from [Brabble's public RSS feeds](https://brabble.ai/developers) for Unstop, hackathons, Chennai events, and case competitions. Unstop does not offer a documented public developer API; this integration uses Brabble's platform-specific Unstop feed. Imported items stay in the review queue until an admin publishes them. The import preserves source links and attribution. Admins can also add any opportunity URL manually and assign its type.
+
+The import endpoint accepts a signed-in admin's access token on POST. Vercel's daily cron calls GET `/api/import-events` at 02:15 UTC with `Authorization: Bearer $CRON_SECRET`. Set `CRON_SECRET` to a long random value in the Production environment. The importer keeps dismissed and already published listings out of the pending queue.
+
+The public feed supplies suggestions, not guaranteed event facts. Admins must check deadline, eligibility, location, prize, and organizer against the official event page before clicking Add. Registrations occur on the organizer's site; the student status in this app is self-reported.
+
+## Deployment
+
+The code is linked to the existing `tech-society-snuc` Vercel project and `SNUC Tech Society` Supabase project. Production Vercel variables for the Supabase URL and publishable key are supplied by the existing integration. The live URL is `https://tech-society-snuc.vercel.app`. Configure SMTP and allowed redirect URLs before inviting students. Use a separate Supabase project for future preview deployments. Confirm the college email domain and format, then test account creation, admin permission boundaries, imports, and backup recovery before inviting students.
+
+## Branding
+
+Visual direction follows the blue and white university identity shown on [SNU Chennai's official site](https://www.snuchennai.edu.in/) and [its 2026 information brochure](https://www.snuchennai.edu.in/wp-content/uploads/2026/01/Information-Brochure.pdf). The locally stored logo image is a press copy of the SNU Chennai university wordmark. Confirm usage rights or replace it with an approved university asset before public launch.

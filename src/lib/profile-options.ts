@@ -1,0 +1,2 @@
+export const INTERESTS=['Artificial intelligence','Web development','Mobile apps','Cybersecurity','Data science','Product design','Robotics','Hardware','Open source','Entrepreneurship','Social impact','Finance','Research']
+export const BRANCHES=['Computer Science and Engineering','Electronics and Communication Engineering','Mechanical Engineering','Civil Engineering','Electrical and Electronics Engineering','Commerce','Economics','Other']

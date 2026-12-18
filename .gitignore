@@ -1,0 +1,11 @@
+node_modules
+.next
+.env.local
+.env*.local
+*.tsbuildinfo
+
+.vercel
+.env*
+!.env.example
+dev-stdout.log
+dev-stderr.log
