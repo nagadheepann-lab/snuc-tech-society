@@ -2,6 +2,8 @@
 
 ## Verified
 
+- Expanded email extraction regression checks cover full descriptions, prose organizers, split labels, forwarded mail, company abbreviations, named months, AM/PM times, safe-link unwrapping, URL ranking and registration/submission date separation. Real PDF text extraction also passes.
+
 - Personal milestone audit: default registration/start dates, multiple custom submission tasks, saved completion/importance, and isolation from other student accounts. Fixtures rolled back.
 - Email PDF import test: actual PDF text extraction, linked URL, title, prize parsing, registration versus submission date separation, and rejection of invalid/ambiguous dates. Admin-only route checks remain server enforced.
 
