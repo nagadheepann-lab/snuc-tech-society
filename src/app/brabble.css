@@ -92,3 +92,6 @@ button:active{transform:translateY(1px)}
 .footer{border-top:2px solid var(--ink);color:#77736e;background:#f5f2ea}
 @media(max-width:780px){.feature-copy{width:77%}.feature-art{opacity:.35}}
 @media(max-width:580px){.feature-copy{width:100%}.feature-copy h2{font-size:34px}.auth-story h1{font-size:40px}.event-grid{grid-template-columns:1fr}}
+.avatar{display:grid;place-items:center;overflow:hidden;padding:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-signout{margin:-12px 0 22px auto;display:flex;width:max-content}
