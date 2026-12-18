@@ -89,7 +89,7 @@ export function extractOpportunityFields(text:string,links:string[]=[]){
  const organizer=findOrganizer(nonEmpty,allLines),deadline=registrationDate(nonEmpty),description=makeDescription(body,title)
  const prizeMatch=bodyText.match(/(?:prize(?: pool| money|s)?|cash award(?:s)?)\s*(?::|of|worth|up to|-)?\s*(?:₹|INR|Rs\.?)\s*([\d,]+(?:\.\d+)?)\s*(lakh|lakhs|l|crore|cr|k|million)?\b/i)
  const suffix=prizeMatch?.[2]?.toLowerCase(),amount=prizeMatch?Number(prizeMatch[1].replaceAll(',',''))*(suffix==='l'||suffix==='lakh'||suffix==='lakhs'?100000:suffix==='cr'||suffix==='crore'?10000000:suffix==='k'?1000:suffix==='million'?1000000:1):0
- const kind=/hackathon/i.test(title)?'hackathon':/conference|summit/i.test(title)?'conference':/fellowship/i.test(title)?'fellowship':/olympiad/i.test(title)?'olympiad':/workshop/i.test(title)?'workshop':/competition|quiz|contest|challenge/i.test(title)?'competition':'event'
+ const kind=/hackathon/i.test(title)?'hackathon':/conference|summit/i.test(title)?'conference':/fellowship/i.test(title)?'fellowship':/olympiad/i.test(title)?'olympiad':/workshop/i.test(title)?'workshop':/quiz/i.test(title)?'quiz':/competition|contest|challenge/i.test(title)?'competition':'event'
  const explicitMode=labelledValue(nonEmpty,/^(?:mode|format|event mode)\s*:\s*(.*)$/i),modeText=explicitMode||bodyText
  const mode=/\bhybrid\b/i.test(modeText)?'Hybrid':/\boffline\b|in[- ]person|on[- ]site/i.test(modeText)?'In person':(explicitMode&&/online|virtual/i.test(explicitMode))||/held online|virtual (?:event|hackathon|competition)|online (?:event|hackathon|competition|quiz|workshop)/i.test(bodyText)?'Online':''
  const location=labelledValue(nonEmpty,/^(?:venue|location|event venue)\s*:\s*(.*)$/i).slice(0,200)

@@ -1,4 +1,4 @@
-export type OpportunityKind = 'hackathon'|'conference'|'fellowship'|'olympiad'|'competition'|'workshop'|'event'
+export type OpportunityKind = 'hackathon'|'conference'|'fellowship'|'olympiad'|'quiz'|'competition'|'workshop'|'event'
 export type Event = { id:string; title:string; organizer:string; summary:string|null; kind:OpportunityKind; category:string|null; mode:string|null; location:string|null; prize_amount:number|null; deadline:string|null; starts_at:string|null; ends_at:string|null; team_min:number|null; team_max:number|null; source_name:string|null; source_url:string; cover_url:string|null; status:'draft'|'published'|'archived'; created_at:string }
 export type Profile = { id:string; full_name:string|null; email:string; year:number|null; branch:string|null; class_section:string|null; avatar_url:string|null; status_text:string|null; interests:string[]|null; role:'student'|'admin'; admin_password_set_at:string|null; password_set_at:string|null; created_at:string }
 export type Registration = { id:string; user_id:string; event_id:string; status:'interested'|'applied'|'selected'|'participated'|'completed'; created_at:string; event?:Event }

@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser'
 import type { OpportunityKind } from './types'
 import {fetchDevfolio,fetchMLH} from './direct-sources'
 import {canonicalSourceUrl,sameOpportunity} from './opportunity-identity'
+import {EXTRA_SOURCES} from './extra-sources'
 
 export const FEEDS = [
   {name:'Unstop',url:'https://brabble.ai/rss/platforms/unstop.xml'},
@@ -33,6 +34,7 @@ function kindFrom(category:string,title:string):OpportunityKind{
   if(value.includes('conference')||value.includes('summit'))return 'conference'
   if(value.includes('fellowship'))return 'fellowship'
   if(value.includes('olympiad'))return 'olympiad'
+  if(value.includes('quiz'))return 'quiz'
   if(value.includes('workshop'))return 'workshop'
   if(/competition|case study|contest|coding|quiz|design|innovation/.test(value))return 'competition'
   return 'event'
@@ -77,6 +79,7 @@ export async function fetchOpportunitySuggestions(){
     if(xml.length>2_000_000)throw new Error('Feed is too large')
     return parseOpportunityFeed(xml,feed.name).filter(row=>Date.parse(row.deadline||'')>=earliestUsefulDeadline).slice(0,30)
   }}))]
+  jobs.splice(3,0,...EXTRA_SOURCES)
   const outcomes=await Promise.allSettled(jobs.map(async job=>({name:job.name,rows:await job.run()})))
   const sources:{name:string,count:number,error?:string}[]=[]
   const all:ImportedCandidate[]=[]

@@ -2,6 +2,10 @@
 
 ## Verified
 
+- Live checks for independent conference, fellowship, MyGov quiz and university mathematics sources; new suggestions added only to the review queue.
+- Rolled-back bulk publication audit: within-batch and existing-event duplicates, expired entries, repeated confirmations, quiz event type and non-admin rejection.
+- Discovery tests: interest matching, event types, deadline windows, missing dates, location, prize minimums, closed listings and undergraduate/graduate text distinction.
+
 - Direct Devfolio and MLH parsers tested against live public listing pages. A simulated outage of all Brabble feeds still returns independent listings.
 - Rolled-back import tests: duplicate entries within a batch, repeated refreshes, dismissed decisions, existing published events and separate annual editions. Database imports use a transaction lock to prevent concurrent refresh races.
 
