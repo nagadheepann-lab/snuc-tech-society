@@ -1,0 +1,26 @@
+# App audit — 18 December 2026
+
+## Verified
+
+- Production TypeScript/build checks (see deployment result).
+- Rolled-back database fixtures: project creation with multiple skills, tracking a hackathon, sending and accepting a friend request.
+- Students cannot edit another student's project or see another student's tracked registrations/private profile.
+- Students cannot access the admin candidate queue; the existing configured admin can access candidates and student analytics.
+- A password change sets the server-owned password setup timestamp. Clients cannot write that timestamp through their profile update grants.
+- Calendar IST day rollover and Google Calendar UTC timestamps, duration, timezone and encoded text.
+- Database test accounts and events were rolled back, leaving no fixtures behind.
+
+## Authentication changes
+
+Students now sign in with email and password. First-time students and existing students without passwords verify an email code and choose a password. Forgot password verifies an email code before allowing a new password. The college email restriction remains active. Password setup markers come from Auth database triggers, not user-editable metadata.
+
+## Required before broad student launch
+
+- Complete first-time signup with a real student inbox, check delivery, enter the code, set a password, sign out and sign back in.
+- Complete Forgot password with that inbox, verify the replacement password works and the old password fails.
+- Test the full signed-in UI on desktop and mobile with two real accounts, including image upload and notification refresh.
+- Verify the existing admin's password sign-in and email recovery with its owner.
+
+This audit did not send verification emails or reset a real user's password. Full browser/inbox testing remains pending; the app is not certified launch-ready by build and database checks alone.
+
+Supabase security advisors report leaked-password protection is disabled. The invitation table deliberately has no client access policy, and the friend-request RPC deliberately performs a privileged lookup after checking the signed-in user. Those two advisor entries reflect the intended access model.
