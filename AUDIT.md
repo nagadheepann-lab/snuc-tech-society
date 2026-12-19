@@ -36,3 +36,5 @@ Students now sign in with email and password. First-time students and existing s
 This audit did not send verification emails or reset a real user's password. Full browser/inbox testing remains pending; the app is not certified launch-ready by build and database checks alone.
 
 Supabase security advisors report leaked-password protection is disabled. The invitation table deliberately has no client access policy, and the friend-request RPC deliberately performs a privileged lookup after checking the signed-in user. Those two advisor entries reflect the intended access model.
+
+2026-12-19: Added admin-managed importance, priority-first filtered discovery, a single Add all action beside review filters, and guarded admin-email grants/listing. Verified with scripts/test-discovery.mjs and scripts/audit-admin-priority.sql (all fixtures rolled back), including duplicate grants, invalid emails, existing student promotion, setup-required admins, and non-admin rejection. No real admin invitations created by tests.

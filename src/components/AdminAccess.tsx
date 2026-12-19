@@ -1,0 +1,13 @@
+'use client'
+import {useEffect,useState} from 'react'
+import {Plus,ShieldCheck} from 'lucide-react'
+import {supabase} from '@/lib/supabase'
+
+type AdminEntry={email:string;created_at:string;is_active:boolean}
+export default function AdminAccess(){
+ const db=supabase(),[rows,setRows]=useState<AdminEntry[]>([]),[email,setEmail]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[failed,setFailed]=useState(false)
+ async function load(){if(!db)return;const {data,error}=await db.rpc('list_portal_admins');if(error){setFailed(true);setMessage('Could not load admin access. Please try again.');return}setFailed(false);setRows(data||[])}
+ useEffect(()=>{load()},[])
+ async function add(e:React.FormEvent){e.preventDefault();if(!db||busy)return;setBusy(true);setMessage('');try{const {data,error}=await db.rpc('grant_portal_admin',{target_email:email.trim().toLowerCase()});if(error){setMessage(error.message==='Enter a valid email address.'?error.message:'Could not grant admin access. Check your account and try again.');return}setEmail('');setMessage(data==='already_admin'?'This email already has admin access.':'Admin access granted. They can open Admin → First-time setup, verify their email code and set a password.');await load()}catch{setMessage('Could not connect. Check your connection and try again.')}finally{setBusy(false)}}
+ return <section className="section admin-access"><div className="section-top"><div><span className="section-kicker">ADMINISTRATION</span><h1>Admin access</h1><p>Grant trusted people full access to opportunity review and student analytics.</p></div><ShieldCheck size={28}/></div><form className="admin-access-form" onSubmit={add}><label className="field"><span>New admin email</span><input type="email" required maxLength={254} autoComplete="email" placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)}/></label><button className="button-primary" disabled={busy||!email.trim()}><Plus size={16}/>{busy?'Adding…':'Add admin'}</button></form><p className="admin-source-note">The email can use any domain. New admins use First-time setup on the Admin login tab. Adding access does not send an email; a code is sent when they begin setup.</p>{message&&<p className="admin-access-message" role="status">{message}</p>}<div className="admin-access-list"><h2>Approved admin emails</h2>{failed?<button className="button-ghost" onClick={load}>Retry loading</button>:rows.map(row=><article key={row.email}><div><strong>{row.email}</strong><small>Added {new Date(row.created_at).toLocaleDateString('en-IN')}</small></div><span>{row.is_active?'Active':'Awaiting setup'}</span></article>)}</div></section>
+}

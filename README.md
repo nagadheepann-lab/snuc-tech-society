@@ -47,3 +47,9 @@ The code is linked to the existing `tech-society-snuc` Vercel project and `SNUC 
 ## Branding
 
 Visual direction follows the blue and white university identity shown on [SNU Chennai's official site](https://www.snuchennai.edu.in/) and [its 2026 information brochure](https://www.snuchennai.edu.in/wp-content/uploads/2026/01/Information-Brochure.pdf). The locally stored logo image is a press copy of the SNU Chennai university wordmark. Confirm usage rights or replace it with an approved university asset before public launch.
+
+Admins can flag an opportunity as **Most important** while adding it, in the review queue, or on a published Discover card. Publishing copies the flag; feed refreshes cannot set or clear it. Discover includes a Most important filter and ranks flagged matches first for every sort, while respecting all other filters.
+
+The review queue has one **Add all** button beside its filters, applying to the filtered selection through the existing review dialog. Cards retain only individual publish/dismiss actions.
+
+**Admin access** lets a fully configured admin approve another email (any domain). New users complete Admin → First-time setup with an email code and password. Existing student accounts are promoted without losing their work and must complete admin password setup. No invitation email is sent automatically. The database records who granted access, normalizes email addresses, and rejects non-admin callers; invitation records remain inaccessible directly.
